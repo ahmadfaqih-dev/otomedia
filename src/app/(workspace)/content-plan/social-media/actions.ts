@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { assignments, contentFormats, detailFields, legacyDetailKeys, localTimestamp, socialPath, uuid } from '@/lib/social-plan'
+import { allProjects, assignments, contentFormats, detailFields, legacyDetailKeys, localTime, localTimestamp, socialPath, uuid } from '@/lib/social-plan'
 import { readSocial, socialWorkspace } from './data'
 
 function field(form: FormData,key: string) {
@@ -20,30 +20,42 @@ export async function saveSocial(form: FormData) {
   const rawReturn = field(form,'return')
   const destination = new URL(socialPath,'https://internal.invalid')
   if (rawReturn.startsWith('?')) destination.search = rawReturn
-  destination.searchParams.set('workspace',context.tenant)
+  const returnToAllProjects=(operation==='transition' || operation==='archive' || operation==='schedule' || operation==='reschedule') &&
+    destination.searchParams.get('workspace')===allProjects && !destination.searchParams.has('edit')
+  destination.searchParams.set('workspace',returnToAllProjects ? allProjects : context.tenant)
   destination.searchParams.delete('notice')
   const go = (notice: string) => {
     destination.searchParams.set('notice',notice)
     redirect(socialPath + destination.search)
   }
   if (!context.canEdit) go('denied')
-  if (!['create','update','duplicate','archive','bulk_archive','bulk_duplicate','transition','publication','reschedule','comment','pillar','platform'].includes(operation) ||
+  if (!['create','update','duplicate','archive','bulk_archive','bulk_duplicate','transition','schedule','publication','reschedule','comment','platform'].includes(operation) ||
       (id && !uuid.test(id))) go('invalid')
   let input: Record<string,unknown>
   try {
-    const keys = ['title','brief','pillar','campaign','priority','deadline','version','stage','feedback',
+    const keys = ['title','brief','campaign','priority','version','stage','feedback',
       'publication','platform','caption','status','url','body',...Object.keys(assignments)]
     input = Object.fromEntries(keys.map(key => [key,field(form,key)]))
     input.id = id
     input.priority = field(form,'priority') || 'normal'
     input.schedule = localTimestamp(field(form,'schedule'))
     input.actual = localTimestamp(field(form,'actual'))
+    if (operation==='schedule' || operation==='reschedule') {
+      const schedule=field(form,'schedule')
+      const today=localTime(new Date().toISOString()).slice(0,10)
+      if (!schedule || schedule.slice(0,10)<today || (operation==='schedule' && !uuid.test(field(form,'platform')))) {
+        throw new Error('Choose a valid platform and publish date on or after today (WIB).')
+      }
+    }
     const details = Object.fromEntries(Object.keys(detailFields).map(key => [key,field(form,key)]))
     if (details.format && !contentFormats.some(format => format === details.format)) throw new Error('Invalid content format.')
     if (operation==='update') {
       const { items: [existing] } = await readSocial(context,{id,size:1})
       if (!existing) throw new Error('Content unavailable.')
       input.writer = existing.writer_id ?? ''
+      input.reviewer = existing.reviewer_id ?? ''
+      input.pillar = existing.pillar_id ?? ''
+      input.deadline = existing.production_deadline ?? ''
       for (const key of legacyDetailKeys) {
         const value = existing.social_details[key]
         if (value !== undefined) details[key] = value
@@ -69,6 +81,12 @@ export async function saveSocial(form: FormData) {
   }
   if (operation==='create'||operation==='duplicate') destination.searchParams.set('edit',data ?? '')
   if (operation==='archive'||operation==='bulk_archive') destination.searchParams.delete('edit')
+  if (operation==='update') destination.searchParams.delete('mode')
+  if (operation==='schedule') {
+    destination.searchParams.set('month',field(form,'schedule').slice(0,7))
+    destination.searchParams.delete('stage')
+    destination.searchParams.delete('page')
+  }
   revalidatePath(socialPath)
   return go('saved')
 }

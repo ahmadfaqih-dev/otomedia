@@ -31,7 +31,7 @@ Users include marketing leads, social media and SEO specialists, designers and c
 
 ## Workflows and business rules
 
-- An editor creates a draft, sets its owner and campaign, and submits it for review. A manager approves it or returns it with feedback. Approved content can be scheduled. Record each publication once per channel and slot, with an actual timestamp and URL when published. Rescheduling retains the work item and records an audit event.
+- An editor creates a draft, sets its owner and campaign, and submits it for review. For Social Media, a manager can return it with feedback or schedule it from Review by choosing a platform and a publish date and time in WIB. Record each publication once per channel and slot, with an actual timestamp and URL when published. Rescheduling retains the work item and records an audit event.
 - A coordinator schedules a meeting, records decisions, and assigns due dates to action items. Linking an item to a task makes task completion authoritative for that item.
 - A manager creates a campaign, sets monthly output targets and reviews progress. An analyst imports validated metrics, checks reporting coverage and exports the filtered results.
 - All operational records are workspace-scoped. Assignments require active members. Archived records are excluded from operational lists. Preserve historical attribution and audit entries.

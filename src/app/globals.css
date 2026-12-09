@@ -148,6 +148,14 @@ small { color: var(--muted); font-size: .78rem; }
 .social-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 12px; }
 .social-fields dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .social-fields dt { color: var(--muted); font-size: .875rem; }
+.social-metadata { margin: 0; padding: 12px; background: var(--hover); border-radius: 8px; }
+.social-metadata dd { margin-top: 4px; }
+.social-copy { display: grid; gap: 12px; margin: 12px 0; }
+.social-copy > div { border-top: 1px solid var(--line); padding-top: 12px; }
+.social-copy dt { font-weight: 650; }
+.social-copy dd { margin: 4px 0 0; }
+.social-copy dd, .social-publication-caption { white-space: pre-wrap; overflow-wrap: anywhere; }
+
 .social-section textarea { padding: 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: var(--card); resize: vertical; }
 .social-scroll { overflow-x: auto; }
 .social-table { width: 100%; min-width: 690px; text-align: left; border-collapse: collapse; }
@@ -204,3 +212,19 @@ small { color: var(--muted); font-size: .78rem; }
   .metric { padding-inline: 9px; }
   .metric-icon { width: 30px; height: 30px; }
 }
+.social-tile[draggable="true"] { cursor: grab; }
+.social-tile[draggable="true"]:active { cursor: grabbing; }
+.social-column[data-drop-target] { border-color: var(--brand); background: var(--wash); }
+.button.social-button-primary { color: #fff; background: var(--brand); border-color: transparent; }
+.button.social-button-edit { color: var(--brand-text); background: var(--wash); border-color: transparent; }
+.button.social-button-danger { color: #a51b32; background: #ffedf0; border-color: #f4c1ca; }
+.button:is(.social-button-primary,.social-button-edit,.social-button-danger):hover { box-shadow: inset 0 0 0 1px currentColor; }
+.social-overdue { color: #a51b32; font-weight: 650; }
+[data-theme="dark"] .button.social-button-danger { color: #ffb3bf; background: #501f2a; border-color: #763445; }
+[data-theme="dark"] .social-overdue { color: #ffb3bf; }
+.social-card-heading { display: flex; align-items: flex-start; gap: 6px; }
+.social-drag-handle { display: inline-grid; place-items: center; flex: 0 0 24px; min-height: 24px; color: var(--muted); }
+.social-schedule-dialog { width: min(420px, calc(100% - 28px)); margin: auto; color: var(--text); }
+.social-schedule-dialog::backdrop { background: #10112480; }
+.social-day[data-past] { background: var(--hover); }
+.social-day[data-past] > time { color: var(--muted); }

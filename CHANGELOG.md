@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- Campaigns defaults to ALL projects and shows the project for each campaign. Selecting one project filters the list and enables creation for authorized roles.
+
+- Activated Campaigns in the sidebar with workspace-scoped creation and archival, plus direct links to the filtered Social Media Content Plan.
+
+- Removed Content Pillar and manual Publish fields from the Social Media interface. Kanban dates come from platform publication schedules.
+
+- Aligned the Social Media Status filter with Kanban and added in-app notifications for overdue scheduled publications.
+
+- Social Media keeps Calendar on the newly saved publish month, supports rescheduling by project permissions in ALL, and displays the saved publish date in Table, Kanban and details.
+
+- Social Media shows Calendar after Kanban and lists scheduled publications only. Scheduling from Review requires a platform and a publish date in WIB before moving the card to Scheduled. Past dates are unavailable for scheduling and rescheduling.
+
+- Removed the Comments and Activity history panels from Social Media content details.
+
+- Added a visible drag grip to Social Media Kanban and made the drop target use the active drag immediately.
+
+- Social Media Kanban advances directly from Review to Scheduled and then Published. Platform publication records continue to track actual publish details independently.
+
+- Added permission-aware Edit and Delete actions to the Social Media table. Kanban shows production deadlines and highlights overdue cards using WIB dates.
+
+- Added drag-and-drop to Social Media Kanban for permitted workflow transitions. The board shows Idea, Planned, Production, Review, Scheduled, and Published.
+
+- Social Media records open in a focused, read-only detail view. Authorized users can select Edit to change content and publication fields.
+
+- Connected the Vercel production deployment to hosted Supabase and migrated the OTOMEDIA and BEBO social content and channel publications. Verified production sign-in and project filtering.
+
 - Added an ALL project view to Social Media, with project labels, project-specific detail links and combined CSV export.
 
 - Create content now saves multiple platform selections as planned publications. The Social Media plan uses compact platform labels and a Project selector.

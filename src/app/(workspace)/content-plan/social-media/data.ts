@@ -61,7 +61,7 @@ export async function readAllProjects(
   return {
     count:items.length,
     items:unpaged || filters.month ? items : items.slice(offset,offset+filters.size),
-    platforms:results.flatMap(({project,data})=>data.platforms.map(option=>({...option,project:project.label}))),
+    platforms:results.flatMap(({project,data})=>data.platforms.map(option=>({...option,project:project.label,workspaceId:project.id}))),
     campaigns:results.flatMap(({project,data})=>data.campaigns.map(option=>({...option,project:project.label}))),
     pillars:results.flatMap(({data})=>data.pillars),
     members:results.flatMap(({data})=>data.members),
@@ -69,13 +69,29 @@ export async function readAllProjects(
 }
 
 export async function readSocialReview(context: Awaited<ReturnType<typeof socialWorkspace>>, contentId: string) {
-  const [approvals, reviewers] = await Promise.all([
-    contentId ? context.client.from('content_approvals').select('reviewer_id,decision,feedback,created_at')
-      .eq('workspace_id',context.tenant).eq('content_id',contentId).is('deleted_at',null)
-      .order('created_at',{ascending:false}).limit(50) : null,
-    context.manager ? context.client.from('workspace_members').select('user_id')
-      .eq('workspace_id',context.tenant).eq('status','active').in('role_code',['super_admin','marketing_manager','digital_marketing_lead']) : null,
-  ])
-  if (approvals?.error || reviewers?.error) throw new Error('Unable to load review information.')
-  return { approvals: approvals?.data ?? [], reviewerIds: reviewers?.data.map(item=>item.user_id) ?? [] }
+  const { data, error }=await context.client.from('content_approvals').select('reviewer_id,decision,feedback,created_at')
+    .eq('workspace_id',context.tenant).eq('content_id',contentId).is('deleted_at',null)
+    .order('created_at',{ascending:false}).limit(50)
+  if (error) throw new Error('Unable to load review information.')
+  return data
+}
+
+export async function readOverduePublications(
+  context: Awaited<ReturnType<typeof socialWorkspace>>,
+  all: boolean,
+  now: string,
+) {
+  const workspaces=all ? context.memberships.map(membership=>membership.workspace_id) : [context.tenant]
+  const { data, count, error }=await context.client.from('content_publications')
+    .select('id,workspace_id,content_id,platform_id,scheduled_at,contents!inner(title)',{count:'exact'})
+    .in('workspace_id',workspaces)
+    .eq('contents.kind','social')
+    .is('contents.deleted_at',null)
+    .is('deleted_at',null)
+    .eq('status','scheduled')
+    .lt('scheduled_at',now)
+    .order('scheduled_at')
+    .order('id')
+    .limit(20)
+  return { items:data ?? [], count:count ?? 0, unavailable:Boolean(error) }
 }

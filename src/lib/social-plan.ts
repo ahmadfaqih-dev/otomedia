@@ -1,17 +1,18 @@
 export const stages = {
   idea: 'Idea', planned: 'Planned',
-  production: 'Design/Production', review: 'Review', revision: 'Revision', approved: 'Approved',
+  production: 'Production', review: 'Review', revision: 'Revision', approved: 'Approved',
   scheduled: 'Scheduled', published: 'Published', evaluated: 'Evaluated',
 } as const
 
 export type Stage = keyof typeof stages
+export const socialBoardStages: readonly Stage[] = ['idea','planned','production','review','scheduled','published']
 export const priorities = ['low','normal','high','urgent'] as const
 export const detailFields = {
   format: 'Content format', hook: 'Hook', caption: 'Caption', cta: 'CTA', hashtags: 'Hashtags',
   reference: 'Reference URL', assets: 'Asset links (one URL per line)', notes: 'Notes',
 } as const
 
-export const assignments = { designer: 'Designer', editor: 'Editor', reviewer: 'Publish' } as const
+export const assignments = { designer: 'Designer', editor: 'Editor' } as const
 export const contentFormats = ['Carousel', 'Feed', 'Reels', 'Video'] as const
 export const legacyDetailKeys = ['funnel', 'objective', 'audience', 'copywriting'] as const
 export type Publication = {
@@ -46,7 +47,7 @@ export function param(params: Params, key: string) {
 export function socialFilters(params: Params) {
   return {
     q: param(params,'q').trim().slice(0,150),
-    stage: Object.hasOwn(stages,param(params,'stage')) ? param(params,'stage') : '',
+    stage: socialBoardStages.some(stage=>stage===param(params,'stage')) ? param(params,'stage') : '',
     sort: ['title','deadline'].includes(param(params,'sort')) ? param(params,'sort') : 'recent',
     campaign: uuid.test(param(params,'campaign')) ? param(params,'campaign') : '',
     platform: uuid.test(param(params,'platform')) ? param(params,'platform') : '',
@@ -70,9 +71,27 @@ export function nextStages(item: Content, manager: boolean, actor: string): Stag
   const following = next[item.social_stage]
   if (following) return [following]
   if (!manager) return []
-  if (item.social_stage==='review' && (!item.reviewer_id || item.reviewer_id===actor)) return ['revision','approved']
-  if (item.social_stage==='approved' && item.publications.some(p=>p.status==='scheduled')) return ['scheduled']
-  if (item.social_stage==='scheduled' && item.publications.some(p=>p.status==='published') &&
-      !item.publications.some(p=>p.status==='planned'||p.status==='scheduled')) return ['published']
-  return item.social_stage==='published' ? ['evaluated'] : []
+  if (item.social_stage==='review') {
+    return !item.reviewer_id || item.reviewer_id===actor ? ['revision'] : []
+  }
+  if (item.social_stage==='scheduled') return ['published']
+  return []
+}
+
+export function socialContentPermissions(item: Content, canEdit: boolean, manager: boolean, actor: string) {
+  const contributor = canEdit && (manager || [item.owner_id,item.writer_id,item.designer_id,item.editor_id].includes(actor))
+  return {
+    contributor,
+    editable: contributor && (manager || ['idea','planned','production','revision'].includes(item.social_stage)),
+    canArchive: contributor && (manager || (actor===item.owner_id && ['idea','planned'].includes(item.social_stage))),
+  }
+}
+
+export function socialPublishDate(item: Pick<Content,'publications'>) {
+  const scheduled = item.publications
+    .filter(publication => publication.status === 'scheduled' || publication.status === 'published')
+    .map(publication => localTime(publication.scheduled_at).slice(0,10))
+    .filter(Boolean)
+    .sort()[0]
+  return scheduled ?? null
 }

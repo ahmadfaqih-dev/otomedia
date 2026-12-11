@@ -130,7 +130,7 @@ export function Editor({ item,data,tenant,returnTo,manager,canEdit,actor,actorLa
       {approvals.length>0 && <details className="social-details" open>
         <summary>Review decisions and feedback</summary>
         <ul className="work-list">{approvals.map((approval,index)=><li key={index}><div className="work-detail">
-          <strong>{approval.decision==='approved'?'Approved':'Revisions requested'}</strong>
+          <strong>{approval.decision==='approved'?'Approved':approval.decision==='rejected'?'Rejected':'Revisions requested'}</strong>
           <p>{approval.feedback}</p><small>{data.members.find(member=>member.id===approval.reviewer_id)?.label ?? 'Reviewer'} · {localTime(approval.created_at).replace('T',' ')} WIB</small>
         </div></li>)}</ul>
       </details>}

@@ -2,64 +2,77 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { campaignPath, campaignStatuses, type CampaignStatus } from '@/lib/campaigns'
+import { campaignHref, campaignPath } from '@/lib/campaigns'
+import { campaignInput } from '@/lib/campaign-validation'
 import { allProjects, socialPath, uuid } from '@/lib/social-plan'
-import { archiveCampaign, campaignWorkspace, createCampaign } from './data'
-
-function field(form: FormData, key: string) {
-  const value = form.get(key)
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-function validDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false
-  const date = new Date(value + 'T00:00:00Z')
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
-}
+import { text, validId } from '@/lib/seo/validation'
+import { campaignWorkspace } from './data'
 
 async function mutationContext(form: FormData) {
-  const workspace = field(form, 'workspace')
-  if (!uuid.test(workspace)) redirect(campaignPath + '?notice=workspace')
+  const workspace = form.get('workspace')
+  if (typeof workspace !== 'string' || !uuid.test(workspace)) redirect(campaignPath + '?notice=workspace')
   const context = await campaignWorkspace(workspace)
-  if (!context.canManage) finish(workspace, 'denied')
+  if (!context.canManage) redirect(campaignHref(workspace, { notice: 'denied' }))
   return context
 }
 
-function finish(workspace: string, notice: string): never {
-  if (notice === 'created' || notice === 'deleted') {
-    revalidatePath(campaignPath)
-    revalidatePath(socialPath)
+function refresh() {
+  for (const path of [campaignPath, socialPath, '/kanban', '/content-plan/seo', '/calendar', '/meetings']) {
+    revalidatePath(path)
   }
-  redirect(campaignPath + '?' + new URLSearchParams({ workspace, notice }))
 }
 
-export async function addCampaign(_previous: string | null, form: FormData): Promise<string | null> {
+export async function saveCampaign(_previous: string | null, form: FormData): Promise<string | null> {
   const context = await mutationContext(form)
-  const name = field(form, 'name')
-  const owner = field(form, 'owner')
-  const starts = field(form, 'starts')
-  const ends = field(form, 'ends')
-  const status = field(form, 'status')
-  if (!name || name.length > 200 || !uuid.test(owner) || !Object.hasOwn(campaignStatuses, status)) {
-    return 'Enter a name, active owner and valid status.'
+  let id: string | null
+  let payload: Record<string,unknown>
+  try {
+    const item = text(form, 'id')
+    id = item ? validId(item) : null
+    payload = { ...campaignInput(form), version: text(form, 'version') || null }
+  } catch (error) {
+    return error instanceof Error ? error.message : 'Check the campaign fields.'
   }
-  if (!validDate(starts) || (ends && (!validDate(ends) || ends < starts))) {
-    return 'Enter a valid start date and an end date on or after it.'
-  }
-  const { error } = await createCampaign(context, {
-    name, owner_id: owner, starts_on: starts, ends_on: ends || null, status: status as CampaignStatus,
+  const { data, error } = await context.client.rpc('campaign_write', {
+    tenant: context.workspace.id, item: id, operation: id ? 'edit' : 'create', payload,
   })
-  if (error) {
-    return error.code === '23514' ? 'Select an active owner in this workspace.' : 'Unable to create the campaign.'
+  if (error || !data) {
+    if (error?.code === '40001') return 'This campaign changed. Reload the page before saving again.'
+    if (error?.code === '23514' || error?.code === '23503') return 'Check the dates, campaign fields and active team members.'
+    return 'Unable to save the campaign.'
   }
-  finish(context.workspace.id, 'created')
+  refresh()
+  redirect(campaignHref(context.workspace.id, { campaign: data, notice: id ? 'saved' : 'created' }))
 }
 
-export async function removeCampaign(form: FormData) {
-  const context = await mutationContext(form)
-  const id = field(form, 'id')
-  const selection = field(form, 'returnTo') === allProjects ? allProjects : context.workspace.id
-  if (!uuid.test(id)) finish(selection, 'unavailable')
-  const { data, error } = await archiveCampaign(context, id)
-  finish(selection, !error && data ? 'deleted' : 'unavailable')
+export async function manageCampaign(form: FormData) {
+  const { client, workspace } = await mutationContext(form)
+  const id = form.get('id')
+  const operation = form.get('operation')
+  if (typeof id !== 'string' || !uuid.test(id)) redirect(campaignHref(workspace.id, { notice: 'unavailable' }))
+  const detail = { campaign: id }
+  if (operation === 'archive') {
+    const result = await client.rpc('archive_campaign', { tenant: workspace.id, campaign: id })
+    if (result.data) refresh()
+    redirect(campaignHref(form.get('returnTo') === allProjects ? allProjects : workspace.id,
+      { notice: result.data ? 'archived' : 'unavailable' }))
+  }
+
+  const tab = operation === 'link_task' || operation === 'unlink_task' ? 'tasks' : 'content'
+  const record = form.get('record')
+  if (operation !== 'duplicate' && (
+    typeof operation !== 'string' || !['link_content','unlink_content','link_task','unlink_task'].includes(operation) ||
+    typeof record !== 'string' || !uuid.test(record)
+  )) redirect(campaignHref(workspace.id, { ...detail, tab, notice: 'unavailable' }))
+
+  const result = await client.rpc('campaign_write', {
+    tenant: workspace.id, item: id, operation, payload: { record },
+  })
+  if (result.data) refresh()
+  if (operation === 'duplicate') redirect(campaignHref(workspace.id, {
+    campaign: result.data ?? id, notice: result.data ? 'duplicated' : 'unavailable',
+  }))
+  redirect(campaignHref(workspace.id, { ...detail, tab,
+    notice: result.data ? 'linked' : result.error?.code === '23505' ? 'alreadyLinked' : 'unavailable',
+  }))
 }

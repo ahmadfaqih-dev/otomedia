@@ -23,6 +23,7 @@ export async function signIn(form: FormData) {
   const client = await createSupabaseServerClient()
   const { error } = await client.auth.signInWithPassword({ email, password })
   if (error) redirect('/login?notice=login')
+  await client.rpc('accept_workspace_invitations')
   redirect('/')
 }
 

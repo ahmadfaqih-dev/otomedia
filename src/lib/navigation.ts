@@ -1,4 +1,4 @@
-import { LayoutDashboard, NotebookPen, Images, Search, CalendarDays, UsersRound, Megaphone, Kanban, KeyRound, Network, Swords, ClipboardCheck, ChartNoAxesCombined, Globe, TrendingUp, FileBarChart, FolderOpen, Lightbulb, Activity, Settings } from 'lucide-react'
+import { LayoutDashboard, NotebookPen, Images, Search, CalendarDays, UsersRound, Megaphone, Kanban, KeyRound, Network, Swords, ClipboardCheck, ChartNoAxesCombined, Globe, TrendingUp, FileBarChart, FolderOpen, Lightbulb, Activity, Settings, Bell } from 'lucide-react'
 
 export const navigation = [
   { title: 'Workspace', items: [
@@ -11,6 +11,8 @@ export const navigation = [
     { label: 'Meetings', href: '/meetings', icon: UsersRound },
     { label: 'Campaigns', href: '/campaigns', icon: Megaphone },
     { label: 'Kanban Board', href: '/kanban', icon: Kanban },
+    { label: 'Approval Center', href: '/approvals', icon: ClipboardCheck },
+    { label: 'Notifications', href: '/notifications', icon: Bell },
   ] },
   { title: 'SEO Management', items: [
     { label: 'Keywords', href: '/keywords', icon: KeyRound },
@@ -30,6 +32,7 @@ export const navigation = [
   ] },
   { title: 'Administration', items: [
     { label: 'Team Management', href: '/team', icon: UsersRound },
+    { label: 'Project Configuration', href: '/team/catalog', icon: Settings },
     { label: 'Activity Log', href: '/activity', icon: Activity },
     { label: 'Settings', href: '/settings', icon: Settings },
   ] },

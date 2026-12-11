@@ -13,5 +13,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
       <Link className="button" href="/login">Sign in</Link>
     </section></main>
   }
-  return <Shell email={session.mode === 'supabase' ? session.user.email : undefined}>{children}</Shell>
+  const inbox=session.mode==='supabase' ? await session.client.from('notifications').select('id',{ count:'exact',head:true })
+    .eq('recipient_id',session.user.id).is('read_at',null).is('archived_at',null).is('deleted_at',null) : null
+  return <Shell email={session.mode==='supabase' ? session.user.email : undefined} unread={inbox ? inbox.count ?? 0 : undefined}>{children}</Shell>
 }

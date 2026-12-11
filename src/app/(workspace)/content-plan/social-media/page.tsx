@@ -1,3 +1,4 @@
+import { taskFromRecord } from '@/lib/tasks/model'
 import Link from 'next/link'
 import { Bell, Pencil } from 'lucide-react'
 import { AuthForm } from '@/components/auth-form'
@@ -72,7 +73,11 @@ export default async function SocialPage({searchParams}: {searchParams:Promise<P
     const backHref=link({workspace:from || selection})
     return <div className="page">
       <h1>Social Media</h1>
-      <Link className="text-link" href={backHref}>Back to content plan</Link>
+      <div className="social-controls">
+        <Link className="text-link" href={backHref}>Back to content plan</Link>
+        {item && context.manager && <Link className="button" href={taskFromRecord(context.tenant,'social',item.id)}>Create task</Link>}
+        {item?.social_stage==='review' && <Link className="button" href={'/approvals?'+new URLSearchParams({ workspace:context.tenant,item:item.id })}>Approval Center</Link>}
+      </div>
       {notice}
       {data && (isNew || item) ? <Editor item={item} data={data}
         tenant={context.tenant} returnTo={(editing ? editHref : detailHref).slice(socialPath.length)}

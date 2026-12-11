@@ -4,9 +4,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AudioLines, PanelLeft, Menu, X, Sun, Moon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { NotificationBell } from '@/components/collaboration/notification-bell'
 import { navigation, routes } from '@/lib/navigation'
 
-export function Shell({ children, email }: { children: React.ReactNode; email?: string }) {
+export function Shell({ children, email, unread }: { children: React.ReactNode; email?: string; unread?:number }) {
   const path = usePathname()
   const route = routes.find((item) => item.href === path)
   const [compact, setCompact] = useState(false)
@@ -61,7 +62,7 @@ export function Shell({ children, email }: { children: React.ReactNode; email?: 
         }}><PanelLeft size={19} /></button>
         <button className="icon-button mobile-toggle" aria-label="Open navigation" aria-controls="workspace-sidebar" aria-expanded={mobile} onClick={() => setMobile(true)}><Menu size={20} /></button>
         <div className="breadcrumbs"><span>{route?.section ?? 'Workspace'}</span><span aria-hidden>/</span><strong>{route?.label ?? 'Page'}</strong></div>
-        <div className="header-actions"><Badge className="demo-pill"><i /> Mock data</Badge><button className="icon-button theme" onClick={toggleTheme} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button></div>
+        <div className="header-actions">{unread!==undefined && <NotificationBell initial={unread}/>}<Badge className="demo-pill"><i /> Mock data</Badge><button className="icon-button theme" onClick={toggleTheme} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button></div>
       </header>
       <main id="main" tabIndex={-1}>{children}</main>
     </div>

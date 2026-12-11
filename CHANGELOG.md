@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- Focused Keywords on related articles and ranking observations. Removed preferred target URL, location, tags, and CPC from the interface while preserving existing values and CSV compatibility.
+
+- Opened existing SEO articles in a read-only detail view with an explicit Edit action and spaced the article filters away from the list.
+
+- Removed the production deadline from SEO article forms and the article list. Existing Calendar deadlines are preserved when an article is edited.
+
+- Fixed SEO draft saves being blocked by a future actual publication date entered for Publish.
+
+- Made SEO Content Plan default to ALL accessible projects and simplified New article with a two-column title and slug row, fewer fields, and Idea, Content brief, and Publish starting statuses.
+
+- Made New campaign available from Project ALL, with a project picker that lists only projects the signed-in user can manage.
+
+- Expanded Campaigns with Grid, Table and Timeline, a nine-tab detail view, strategy templates, duplication and archive history, linked social and SEO content, Kanban tasks, meetings and monthly targets, IDR budget and KPI tracking, and CSV reporting.
+
+- Added team directory metrics and invitations, project configuration, Approval Center, private notification inbox, pg_cron reminders, and protected project activity history.
+
+- Added recurring meetings, minutes templates, participant reminders, and a unified WIB marketing calendar with daily, weekly and monthly views, quick event creation, filters and direct rescheduling of source records.
+
+- Added Team Kanban with drag-and-drop and keyboard status moves, My Tasks and List views, a task detail drawer, multi-assignee workload, checklist and subtasks, dependencies, timeline, comments and private attachments. Campaigns, Social Media, SEO and meeting action items can create linked tasks.
+
+- Added SEO Content Plan and Keywords with article workflows, a configurable checklist, keyword mapping, CSV, source-specific ranking history, and content-gap and potential cannibalization signals.
+
 - Campaigns defaults to ALL projects and shows the project for each campaign. Selecting one project filters the list and enables creation for authorized roles.
 
 - Activated Campaigns in the sidebar with workspace-scoped creation and archival, plus direct links to the filtered Social Media Content Plan.

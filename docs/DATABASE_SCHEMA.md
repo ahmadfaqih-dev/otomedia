@@ -5,6 +5,22 @@ Phase 3 implements the 27 public tables below. `auth.users` is Supabase-managed.
 - [20261125000100_workspace_schema.sql](../supabase/migrations/20261125000100_workspace_schema.sql) creates tables, keys, indexes, lookup roles and deny-by-default RLS.
 - [20261125000200_workspace_security.sql](../supabase/migrations/20261125000200_workspace_security.sql) adds role policies, triggers, restricted write functions and the private assets bucket.
 
+## Phase 4 collaboration
+
+[The collaboration migration](../supabase/migrations/20261209084010_collaboration.sql) adds notification preferences and typed source IDs to `notifications`, extends `content_approvals` with rejection, and provides scoped membership, catalog and review RPCs. Database triggers record consequential events and enqueue immediate notifications, while a conditional pg_cron job runs the private reminder function. See the [Team Collaboration guide](TEAM_COLLABORATION.md).
+
+## Phase 4 meetings and calendar
+
+[The meetings and calendar migration](../supabase/migrations/20261209081508_meetings_and_marketing_calendar.sql) extends `meetings` with recurrence, notes, supporting links and reminders. Each recurring occurrence is an existing-format meeting row with independent participants and action items. `contents.approval_deadline` supplies the approval deadline. `marketing_events` stores only standalone events.
+
+The RLS-scoped `marketing_calendar` function reads a date window from authoritative tables. `calendar_write` checks project rights and source versions before updating the source. See the [Meetings and Marketing Calendar guide](MEETINGS_CALENDAR.md).
+
+## Phase 4 SEO planning and keywords
+
+[The SEO migration](../supabase/migrations/20261209072724_seo_content_and_keywords.sql) extends `seo_articles`, `keywords`, and `keyword_rankings`. Articles share the `contents` record and use existing website `content_publications`. The existing `article_keywords` relation permits multiple article mappings per keyword and enforces one active primary keyword per article. Preferred targets belong to the keyword. Workspace-owned `seo_settings` stores cluster and checklist configuration. The ranking key includes source, date, location, device and URL. Manual integer ranks and Search Console decimal averages use separate columns.
+
+The authenticated SEO RPC validates workspace roles and active assignments, checks article versions, and applies article edits, mapping, publication and CSV writes in transactions. RLS scopes reads to workspace membership, and archived parents disappear from the operational catalog. See the [SEO workflow guide](SEO_WORKFLOWS.md).
+
 ## Phase 4 social content
 
 - [20261125094558_social_content_plan.sql](../supabase/migrations/20261125094558_social_content_plan.sql) adds production details, priority, deadline, assignments and social workflow to `contents`. Channel captions and draft schedules extend `content_publications`.
@@ -13,7 +29,7 @@ Phase 3 implements the 27 public tables below. `auth.users` is Supabase-managed.
 - [20261125095753_allow_custom_platform_codes.sql](../supabase/migrations/20261125095753_allow_custom_platform_codes.sql) allows stable generated identifiers for custom platforms.
 - [20261125095958_optimize_content_policy_lookup.sql](../supabase/migrations/20261125095958_optimize_content_policy_lookup.sql) resolves the current user once per statement in the existing content policies.
 
-Social writes use scoped RPCs and lock the content row during workflow or publication changes. Existing direct write and approval paths remain available for SEO items. Marketing management roles can approve, assign, schedule and confirm publication. When a reviewer is assigned, only that reviewer makes the decision. Team Members can advance content they own or collaborate on through production. Revision requests require feedback. A content item reaches Published when every active channel publication is confirmed and at least one is published. Every confirmation needs a live HTTP(S) URL and an actual publish time at or before confirmation.
+Social writes use scoped RPCs and lock the content row during workflow or publication changes. SEO planning uses the SEO transaction described below. Marketing management roles can approve, assign, schedule and confirm publication. When a reviewer is assigned, only that reviewer makes the decision. Team Members can advance content they own or collaborate on through production. Revision requests require feedback. A content item reaches Published when every active channel publication is confirmed and at least one is published. Every confirmation needs a live HTTP(S) URL and an actual publish time at or before confirmation.
 
 ```mermaid
 erDiagram
@@ -71,7 +87,7 @@ Operational tables have a UUID primary key, workspace UUID, unique `(workspace_i
 | `content_approvals` | Content, reviewer, decision and feedback. Created together with the content status transition. |
 | `seo_articles` | Unique content extension for SEO only, workspace-unique active slug, outline, SEO metadata and optional canonical URL. |
 | `keywords`, `article_keywords`, `keyword_rankings` | Locale, normalized term, topic cluster and tracking flag. Unique active term/locale, unique article/keyword and at most one active primary keyword. Rankings are unique per keyword/source/date, with positive positions or null. |
-| `campaigns`, `campaign_contents` | Active slug, name, active member owner, lifecycle and ordered dates. Campaign/content pairs are unique. |
+| `campaigns`, `campaign_contents` | Campaign strategy, lifecycle, owner, team, dates, channel labels, UTM, IDR budget, configurable KPI inputs and asset links. Campaign/content pairs are unique and reuse the same social and SEO records. The campaign RPC guards mutations by project role and validates the payload. Archived campaigns are read through a scoped RPC. |
 | `campaign_metrics` | Optional campaign and platform, day, source, supported metric code and nonnegative count. Unique dimension tuple treats null dimensions as equal. |
 | `tasks`, `task_assignees`, `subtasks` | Optional campaign/content, title, description, category, status, priority, decimal sort key, version, due and completion times. Assignments are unique per user/task. Status updates stamp completion and bump version. |
 | `meetings`, `meeting_participants`, `meeting_action_items` | Campaign, organizer, ordered time range, notes, agenda and lifecycle. Participants are unique per meeting. Action items have active assignee and due time. Linked tasks are unique and provide completion state. |

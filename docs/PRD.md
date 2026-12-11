@@ -13,19 +13,21 @@ Users include marketing leads, social media and SEO specialists, designers and c
 | Overview `/` | Filter KPIs, charts, campaign progress and work summaries by date and campaign. The current implementation uses simulated data. |
 | Content Plan `/content-plan` | Link to the social and SEO plans and show their shared work status. |
 | Social Media `/content-plan/social-media` | Create briefs, assign owners, submit for review, schedule channel publications and record actual publish time and URL. |
-| SEO Content Plan `/content-plan/seo` | Plan articles with a primary keyword, outline, owner, editorial status and website publication. |
-| Marketing Calendar `/calendar` | Read scheduled publications, meetings and task due dates from their source records. Filter by event type and campaign. |
-| Meetings `/meetings` | Schedule meetings, keep agenda and notes, and assign action items linked to tasks when needed. |
-| Campaigns `/campaigns` | Create campaigns with dates, owner and lifecycle status. Link work and set monthly targets. |
-| Kanban Board `/kanban` | Show status columns, assign and prioritize tasks, and persist moves with a keyboard-accessible alternative. |
-| Keywords `/keywords` | Manage localized terms, clusters, campaign assignments and observed ranking snapshots. |
+| SEO Content Plan `/content-plan/seo` | Plan articles and map primary and secondary keywords. Manage briefs, the SEO workflow, a configurable checklist and website publications. |
+| Marketing Calendar `/calendar` | Show daily, weekly and monthly WIB views for publications, campaigns, meetings, task and content deadlines, and marketing events. Reschedule source-backed events and filter by category, campaign or team member. |
+| Meetings `/meetings` | Schedule single or recurring meetings, notify participants in the app, record minutes and decisions, and convert action items to linked tasks. |
+| Campaigns `/campaigns` | Plan strategy, track IDR budgets and configurable KPIs, link work across modules, and report results. See [Campaign Management](CAMPAIGN_MANAGEMENT.md). |
+| Kanban Board `/kanban` | Manage seven status columns, multiple assignees, task details and dependencies. Persist drag-and-drop and keyboard status moves. Link tasks to campaigns, content and meeting action items. |
+| Keywords `/keywords` | Manage localized terms, clusters, groups, tags, article mappings, and manually entered or CSV-imported keyword data and ranking observations. |
 | SEO Management `/topical-authority`, `/competitor-analysis`, `/seo-audit` | Use keyword clusters and linked articles for topical coverage. Track competitor findings and audit follow-ups as categorized tasks. Automated crawling and rank acquisition are deferred. |
 | Analytics `/social-media-analytics`, `/website-analytics`, `/seo-analytics` | Display daily metrics with source, coverage and last update. Use validated manual entry or controlled CSV imports in the MVP. |
 | Reports `/reports` | Generate campaign and date summaries and CSV exports from the same KPI definitions. |
 | Asset Library `/asset-library` | Upload, find and download workspace assets with permission checks and private storage. |
 | Ideas & Backlog `/ideas` | Present draft content and backlog tasks from their existing records. |
-| Team `/team` | Admin-managed invitations, memberships and roles. |
-| Notifications | Planned in-app inbox for assignment, review and due-date events. Add a navigation entry when activated. |
+| Team `/team` | Directory, profiles, workspace roles, specializations, invitations and task workload. |
+| Project Configuration `/team/catalog` | Manage content pillars, platforms and monthly campaign targets. |
+| Approval Center `/approvals` | Review Social Media and SEO submissions, assign reviewers and record decisions and notes. |
+| Notifications `/notifications` | Persistent inbox, unread count, preferences, source links and pg_cron reminders where supported. |
 | Activity Log `/activity` | Show who performed significant changes and when, with restricted access to audit details. |
 | Settings `/settings` | Admin-managed workspace settings and user-managed profile preferences. Workspace reporting uses Asia/Jakarta. |
 
@@ -50,6 +52,14 @@ Users include marketing leads, social media and SEO specialists, designers and c
 | Read activity log | Yes | Yes | Yes | No | No |
 
 Active membership gates workspace access. Super Admin is workspace-scoped. Job specialization is independent of permission roles. Notifications belong to their recipients. Team Members can create comments, edit their own comments and upload authorized assets when that workflow is available. The application and database both enforce permissions, including ownership and workflow transitions.
+
+See the [SEO workflow and CSV guide](SEO_WORKFLOWS.md) for article stages, permissions, checklist rules and ranking source definitions.
+
+See the [Team Kanban guide](TEAM_KANBAN.md) for task permissions, deadlines and source links.
+
+See the [Meetings and Marketing Calendar guide](MEETINGS_CALENDAR.md) for recurrence, reminders, source permissions and the future calendar provider boundary.
+
+See the [Team Collaboration guide](TEAM_COLLABORATION.md) for membership, approval, inbox, scheduling and audit rules.
 
 ## KPI calculations
 
